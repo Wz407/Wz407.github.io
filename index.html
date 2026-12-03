@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <title>三连检测</title>
+  <title>三连检测中...</title>
   <script>
-    // 屏蔽右键和 F12 调试
     document.oncontextmenu = function () { return false; };
     document.onkeydown = function (e) {
       e = e || window.event;
@@ -28,71 +27,172 @@
     *{box-sizing:border-box}html,body{width:100%;min-height:100%;margin:0}
     body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,var(--page-bg1),var(--page-bg2));color:var(--ink);user-select:none}
     .container{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-    .card{position:relative;width:100%;max-width:380px;padding:36px 24px 24px;background:var(--card-bg);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 8px 32px rgb(0 0 0 / 7%);transition:height .42s ease}
+    .card{position:relative;width:100%;max-width:380px;padding:30px 24px 24px;background:var(--card-bg);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 8px 32px rgb(0 0 0 / 7%);transition:height .42s ease}
     .card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--pink),var(--pink-light))}
     
-    /* 品牌区 */
-    .brand-box { margin-bottom: 24px; }
-    .brand-logo { display: block; width: 120px; height: 120px; margin: 0 auto 16px; }
-    .trust-text { 
-      font-size: 20px; 
-      font-weight: 800; 
-      color: var(--ink); 
-      letter-spacing: 1px;
-      margin: 0;
-      background: linear-gradient(90deg, var(--pink), var(--blue));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    /* 顶部大Logo区 */
+    .brand-box { margin-bottom: 16px; }
+    .brand-logo { display: block; width: 100px; height: 100px; margin: 0 auto 10px; }
     
     /* 状态一：检测中 */
-    .detection-status{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:14px 16px;color:var(--blue);font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--blue-bg1),var(--blue-bg2));border:1px solid var(--blue-border);border-radius:12px;transition:.2s}
-    .detection-status.hide,.progress-bar.hide{height:0;margin:0;padding:0;border-width:0;opacity:0;overflow:hidden}
-    .loading-dots{display:inline-flex;gap:4px}.loading-dots i{width:7px;height:7px;background:var(--blue);border-radius:50%;animation:loading 1.1s infinite}.loading-dots i:nth-child(1){animation-delay:-.24s}.loading-dots i:nth-child(2){animation-delay:-.12s}
+    .detection-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 10px;}
+    .detection-status{display:flex;align-items:center;justify-content:center;gap:8px;width: 100%;padding:14px 16px;color:var(--blue);font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--blue-bg1),var(--blue-bg2));border:1px solid var(--blue-border);border-radius:12px;transition:.2s}
+    
+    /* 左右对称加载点动画 */
+    .loading-dots{display:inline-flex;gap:4px}
+    .loading-dots i{width:7px;height:7px;background:var(--blue);border-radius:50%;animation:loading 1.1s infinite}
+    .loading-dots.left i:nth-child(1){animation-delay:-.24s}
+    .loading-dots.left i:nth-child(2){animation-delay:-.12s}
+    .loading-dots.right i:nth-child(1){animation-delay:-.12s}
+    .loading-dots.right i:nth-child(2){animation-delay:0s}
+    .loading-dots.right i:nth-child(3){animation-delay:-.24s}
+    
     .progress-bar{width:100%;height:6px;margin-top:20px;overflow:hidden;background:var(--progress-bg);border-radius:999px;transition:.2s}
-    .progress-fill{width:0;height:100%;background:linear-gradient(90deg,var(--green),var(--green-light));border-radius:inherit;animation:progress-loading 2s linear forwards}
+    .progress-fill{width:0;height:100%;background:linear-gradient(90deg,var(--green),var(--green-light));border-radius:inherit}
     
-    /* 状态二：检测未通过 */
-    .error-content{display:none;margin-top:16px}.error-content.show{display:block}
-    .error-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;opacity:0;transform:translateY(-8px);transition:.35s}.error-content.visible .error-row{opacity:1;transform:none}
-    .error-icon{display:grid;place-items:center;width:28px;height:28px;color:#fff;background:var(--pink);border-radius:50%}.error-icon svg{width:14px;height:14px}
-    .error-title{font-size:18px;font-weight:700}
-    .error-desc{margin:0 0 18px;font-size:14px;font-weight:550;line-height:1.8;opacity:0;transform:translateY(-8px);transition:.35s .06s}.error-content.visible .error-desc{opacity:1;transform:none}
-    .steps{padding:14px 16px;text-align:left;background:var(--pink-tint);border:1px solid var(--pink-tint-border);border-radius:12px;opacity:0;transform:translateY(-8px);transition:.35s .12s}.error-content.visible .steps{opacity:1;transform:none}
-    .step{display:flex;align-items:flex-start;gap:10px;padding:9px 0;font-size:14px;font-weight:500;line-height:1.6}.step+.step{border-top:1px solid var(--pink-tint-line)}.step-dot{flex:0 0 6px;width:6px;height:6px;margin-top:8px;background:var(--pink);border-radius:50%}.hl{color:var(--pink);font-weight:700}
+    /* 状态二：未通过 */
+    .error-content{display:none;margin-top:10px}.error-content.show{display:block}
     
-    /* 状态三：验证通过 */
-    .success-state{display:none;padding:12px 0 2px}.success-state.show{display:block;animation:fade-up .45s ease both}
-    .success-icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;color:#fff;font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--green-light));border-radius:50%;box-shadow:0 4px 16px rgb(var(--green-rgb) / 30%)}
-    .success-title{margin-bottom:12px;font-size:20px;font-weight:800;color:var(--green)}
-    
-    /* 专属成功文案框 */
-    .success-msg-box {
-      background: #f6ffed;
-      border: 1px solid #b7eb8f;
-      padding: 16px;
-      border-radius: 12px;
-      color: #389e0d;
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.6;
-      text-align: center;
+    /* 三连图标区 */
+    .action-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 16px;
       margin-top: 10px;
     }
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #ffe3ea; /* 默认浅粉色 */
+      transition: all 0.25s ease; 
+    }
+    .icon-svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--pink); /* 默认粉色 */
+      transition: all 0.25s ease;
+    }
+    .action-label {
+      font-size: 13px;
+      color: var(--pink);
+      font-weight: 500;
+      transition: all 0.25s ease;
+    }
+
+    /* 点亮状态 */
+    .action-item.active .icon-wrap {
+      background: var(--pink);
+      box-shadow: 0 4px 12px rgba(251, 114, 153, 0.4);
+      transform: scale(1.08);
+    }
+    .action-item.active .icon-svg {
+      fill: #fff;
+    }
+    .action-item.active .action-label {
+      font-weight: 700;
+    }
+
+    /* 关注按钮区 */
+    .follow-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .follow-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      background: var(--pink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: default;
+      transition: all 0.25s ease;
+      box-shadow: 0 2px 8px rgba(251, 114, 153, 0.3);
+      min-width: 92px;
+    }
+    .follow-btn .icon-plus { display: block; width: 14px; height: 14px; fill: currentColor;}
     
-    .footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;color:#ccc;font-size:11px;opacity:0;transition:.35s}.footer.show{opacity:1}
+    /* 已关注状态文字切换 */
+    .follow-btn .text-followed { display: none; }
+    .follow-btn.active .text-unfollow { display: none; }
+    .follow-btn.active .text-followed { display: inline; }
+    
+    /* 已关注状态样式 */
+    .follow-btn.active {
+      background: #e3e5e7; /* 灰色背景 */
+      color: #9499a0;      /* 灰色文字 */
+      box-shadow: none;
+    }
+    .follow-btn.active .icon-plus { display: none; }
+
+    /* 标题和文字 */
+    .error-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;opacity:0;transform:translateY(-8px);transition:.35s}.error-content.visible .error-row{opacity:1;transform:none}
+    .error-icon{display:grid;place-items:center;width:28px;height:28px;color:#fff;background:var(--pink);border-radius:50%}.error-icon svg{width:14px;height:14px}
+    .error-title{font-size:20px;font-weight:800}
+    .error-desc{margin:0 0 20px;font-size:15px;font-weight:550;line-height:1.8;color: #333; opacity:0;transform:translateY(-8px);transition:.35s .06s}.error-content.visible .error-desc{opacity:1;transform:none}
+    
+    /* 步骤框 */
+    .steps{padding:16px;text-align:left;background:var(--pink-tint);border:1px solid var(--pink-tint-border);border-radius:12px;opacity:0;transform:translateY(-8px);transition:.35s .12s}.error-content.visible .steps{opacity:1;transform:none}
+    .step{display:flex;align-items:flex-start;gap:10px;padding:10px 0;font-size:14px;font-weight:500;line-height:1.6;color:#333}
+    .step+.step{border-top:1px solid var(--pink-tint-line)}
+    .step-dot{flex:0 0 6px;width:6px;height:6px;margin-top:8px;background:var(--pink);border-radius:50%}
+    .hl{color:var(--pink);font-weight:700}
+    
+    /* 状态三：已通过 */
+    .success-state{display:none;padding:12px 0 2px}.success-state.show{display:block;animation:fade-up .45s ease both}
+    .success-icon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;color:#fff;font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--green-light));border-radius:50%;box-shadow:0 4px 16px rgb(var(--green-rgb) / 30%)}
+    .success-title{margin-bottom:8px;font-size:20px;font-weight:800;color:var(--green)}
+    .success-desc{margin:0;color:#666;font-size:14px;line-height:1.6}
+    
+    /* 👇 成功页备注提示框（醒目粉色版） */
+    .success-tip {
+      margin-top: 18px;
+      background: var(--pink-tint);
+      border: 1px dashed var(--pink-light);
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--pink); /* 字体改为粉色 */
+      font-size: 14px; /* 稍微放大 */
+      font-weight: 700; /* 加粗 */
+      line-height: 1.6;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .success-tip::before {
+      content: "⚠️";
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    
+    .footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:20px;color:#ccc;font-size:11px;opacity:0;transition:.35s}.footer.show{opacity:1}
+    .manual-redirect{display:none;width:100%;margin-top:18px;padding:12px 14px;color:#fff;background:var(--blue);border:0;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600}.manual-redirect.show{display:block}
     
     @keyframes fade-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
     @keyframes loading{0%,80%,100%{opacity:.45;transform:scale(.35)}40%{opacity:1;transform:scale(1)}}
-    @keyframes progress-loading{from{width:0}to{width:100%}}
-    @media(max-width:420px){.container{padding:14px}.card{padding:30px 18px 20px}.step{font-size:13px}.trust-text{font-size:18px}}
+    @media(max-width:420px){.container{padding:14px}.card{padding:26px 18px 20px}.step{font-size:13px}}
   </style>
 </head>
 <body>
 <main class="container">
   <section class="card">
     
-    <!-- 品牌区 -->
+    <!-- 顶部 B站 Logo -->
     <div class="brand-box">
       <svg class="brand-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <path d="M60 35 L45 15 M140 35 L155 15" stroke="#fb7299" stroke-width="8" stroke-linecap="round"/>
@@ -102,60 +202,114 @@
         <path d="M115 90 Q125 75 135 90" fill="none" stroke="#fb7299" stroke-width="5" stroke-linecap="round"/>
         <path d="M75 115 Q100 135 125 115" fill="none" stroke="#fb7299" stroke-width="6" stroke-linecap="round"/>
       </svg>
-      <h2 class="trust-text">B站，值得信赖的伙伴！</h2>
     </div>
 
     <!-- 状态一：检测中 -->
-    <div id="detectionStatus" class="detection-status">
-      <span class="loading-dots"><i></i><i></i><i></i></span>
-      正在检测三连状态…
+    <div id="detectionStatus" class="detection-wrapper">
+      <div class="detection-status">
+        <span class="loading-dots left"><i></i><i></i><i></i></span>
+        正在检测三连状态
+        <span class="loading-dots right"><i></i><i></i><i></i></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
     </div>
-    <div id="progressBar" class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
 
     <!-- 状态二：未通过 -->
     <div id="errorContent" class="error-content">
+      
+      <!-- 三连图标 -->
+      <div class="action-container">
+        <div class="action-item" id="act-like">
+          <div class="icon-wrap">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M2 9h3v12H2V9zm20 1c0-1.1-.9-2-2-2h-6.3l1-4.6c.1-.4 0-.8-.2-1.1-.3-.3-.6-.3-.9-.3H12l-4.5 9v10h11.6c.9 0 1.6-.6 1.8-1.5l2-8.5c.1-.2.1-.5.1-.7V10z"/></svg>
+          </div>
+          <div class="action-label">点赞</div>
+        </div>
+
+        <div class="action-item" id="act-coin">
+          <div class="icon-wrap">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v3H8v2h3v3h2v-3h3v-2h-3V7z"/></svg>
+          </div>
+          <div class="action-label">投币</div>
+        </div>
+
+        <div class="action-item" id="act-fav">
+          <div class="icon-wrap">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <div class="action-label">收藏</div>
+        </div>
+      </div>
+
+      <!-- 关注按钮 -->
+      <div class="follow-container">
+        <div class="follow-btn" id="act-follow">
+          <svg class="icon-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span class="text-unfollow">关注</span>
+          <span class="text-followed">已关注</span>
+        </div>
+      </div>
+
       <div class="error-row">
         <span class="error-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
         <span class="error-title">三连验证未通过</span>
       </div>
-      <p class="error-desc">检测到您未完成 <span class="hl">三连 + 关注</span>，请完成以下步骤</p>
+      
+      <p class="error-desc">系统检测到您未完成 <span class="hl">三连+关注</span><br>请完成以下步骤后重进链接</p>
+      
+      <!-- 3步 -->
       <div class="steps">
-        <div class="step"><span class="step-dot"></span><span>返回视频并三连<span class="hl">(点赞 + 投币 + 收藏)</span></span></div>
-        <div class="step"><span class="step-dot"></span><span>关注 UP 主</span></div>
-        <div class="step"><span class="step-dot"></span><span>重进链接 <span class="hl">刷新</span> 即可验证成功</span></div>
+        <div class="step">
+          <span class="step-dot"></span>
+          <span>返回视频并三连<span class="hl">点赞 · 投币 · 收藏</span></span>
+        </div>
+        <div class="step">
+          <span class="step-dot"></span>
+          <span>点击<span class="hl">关注</span>UP主</span>
+        </div>
+        <div class="step">
+          <span class="step-dot"></span>
+          <span>完成<span class="hl">三连+关注</span>后重进链接即可</span>
+        </div>
       </div>
     </div>
 
-    <!-- 状态三：已通过（展示指定文案） -->
+    <!-- 状态三：已通过 -->
     <div id="successState" class="success-state">
       <div class="success-icon">✓</div>
-      <div class="success-title">三连检测成功</div>
-      <div class="success-msg-box">
-        关注UP主再点头像进私信，<br>能看到已经自动发给你了！<br>网络差请重启B站刷新再查看私信！
+      <div class="success-title">三连验证成功</div>
+      <p class="success-desc">正在为您跳转，请稍候…</p>
+      <div class="success-tip">
+        如跳转失败，可在关注UP主后点头像进私信，也会有自动回复发给你。
       </div>
     </div>
 
-    <div id="footer" class="footer">Powered by 三连检测</div>
+    <button id="manualRedirect" class="manual-redirect">点击手动跳转</button>
+    <div id="footer" class="footer">Powered by 三连验证系统</div>
   </section>
 </main>
 
 <script>
   (() => {
-    const cfg = {
-      detect: 2000,      // 检测动画时长（2秒，让进度条走完）
-      fade: 420          // 渐隐切换动画时长
-    };
+    // 👇 你的目标跳转链接
+    const TARGET_URL = 'https://vlink.cc/umdlf2d6';
 
     const $ = (s) => document.querySelector(s);
     const card = $('.card');
     const status = $('#detectionStatus');
-    const bar = $('#progressBar');
-    const fill = $('#progressFill');
+    const progressFill = $('#progressFill');
     const error = $('#errorContent');
     const success = $('#successState');
     const footer = $('#footer');
+    const manual = $('#manualRedirect');
+    
+    const actLike = $('#act-like');
+    const actCoin = $('#act-coin');
+    const actFav = $('#act-fav');
+    const actFollow = $('#act-follow');
 
     let timers = [];
+    let animInterval = null;
     let done = false;
 
     const later = (fn, ms) => {
@@ -167,76 +321,103 @@
       return id;
     };
 
-    // 核心判断逻辑：改用 localStorage，确保在 B 站 App 内关闭重进也能记住状态
     function isFirstVisit() {
       try {
-        const key = 'bili_triple_check_v1';
-        
-        // 隐藏功能：如果在网址后面加上 ?reset 就会清空记录，方便你自己反复测试
+        const key = 'bili_triple_check_final_v7';
         if (location.search.includes('reset')) {
           localStorage.removeItem(key);
         }
-
         const first = !localStorage.getItem(key);
         if (first) {
           localStorage.setItem(key, '1');
         }
         return first;
       } catch (e) {
-        return true; // 如果浏览器禁用了存储，默认当作首次
+        return true; 
       }
+    }
+
+    function doRedirect() {
+      window.location.href = TARGET_URL;
+    }
+
+    function startIconAnimation() {
+      if (animInterval) clearInterval(animInterval);
+      
+      function runCycle() {
+        if (done) return;
+
+        actLike.classList.add('active');
+        later(() => actCoin.classList.add('active'), 300);
+        later(() => actFav.classList.add('active'), 600);
+        later(() => actFollow.classList.add('active'), 900);
+
+        later(() => {
+          actLike.classList.remove('active');
+          actCoin.classList.remove('active');
+          actFav.classList.remove('active');
+          actFollow.classList.remove('active');
+        }, 2800); 
+      }
+
+      runCycle();
+      animInterval = setInterval(runCycle, 3000);
     }
 
     function showSuccess() {
       if (done) return;
       done = true;
+      if (animInterval) clearInterval(animInterval);
       
-      // 记录卡片高度，实现平滑过渡
       const startH = card.offsetHeight;
       card.style.height = startH + 'px';
       
-      // 隐藏失败状态，显示成功状态
+      status.style.display = 'none';
       error.classList.remove('show', 'visible');
-      status.classList.add('hide');
-      bar.classList.add('hide');
-      
       success.classList.add('show');
       footer.classList.add('show');
       document.title = '三连检测成功';
 
-      // 重新计算高度
       later(() => {
         const endH = card.scrollHeight;
         card.style.height = endH + 'px';
-        later(() => { card.style.height = ''; }, cfg.fade);
+        later(() => { card.style.height = ''; }, 420);
       }, 10);
+
+      later(doRedirect, 3500);
+      later(() => { manual.classList.add('show'); }, 4500);
     }
 
     function showFail() {
+      status.style.display = 'none';
       error.classList.add('show');
       footer.classList.add('show');
       later(() => error.classList.add('visible'), 40);
-    }
-
-    function result() {
-      status.classList.add('hide');
-      bar.classList.add('hide');
       
-      if (!isFirstVisit()) {
-        // 刷新过了（或者之前点开过） -> 直接显示成功文案
-        showSuccess();
-      } else {
-        // 首次打开 -> 显示未通过，引导去操作
-        showFail();
-      }
+      startIconAnimation();
     }
 
-    // 启动进度条动画并倒计时
-    fill.style.animationDuration = cfg.detect + 'ms';
-    later(result, cfg.detect);
+    function init() {
+      const first = isFirstVisit();
+      
+      progressFill.style.animation = 'progress-loading 1.5s linear forwards';
+      progressFill.style.width = '100%';
+
+      later(() => {
+        if (!first) {
+          showSuccess();
+        } else {
+          showFail();
+        }
+      }, 1500);
+    }
+
+    manual.addEventListener('click', doRedirect);
+    init();
 
     window.addEventListener('pagehide', () => {
       timers.forEach(clearTimeout);
+      if (animInterval) clearInterval(animInterval);
     }, { once: true });
   })();
 </script>
