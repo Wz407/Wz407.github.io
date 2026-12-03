@@ -167,12 +167,20 @@
       return id;
     };
 
-    // 核心判断逻辑：首次访问写入标记，刷新后判断标记
+    // 核心判断逻辑：改用 localStorage，确保在 B 站 App 内关闭重进也能记住状态
     function isFirstVisit() {
       try {
-        const key = 'hasVisited:' + location.pathname;
-        const first = !sessionStorage.getItem(key);
-        if (first) sessionStorage.setItem(key, '1');
+        const key = 'bili_triple_check_v1';
+        
+        // 隐藏功能：如果在网址后面加上 ?reset 就会清空记录，方便你自己反复测试
+        if (location.search.includes('reset')) {
+          localStorage.removeItem(key);
+        }
+
+        const first = !localStorage.getItem(key);
+        if (first) {
+          localStorage.setItem(key, '1');
+        }
         return first;
       } catch (e) {
         return true; // 如果浏览器禁用了存储，默认当作首次
@@ -215,7 +223,7 @@
       bar.classList.add('hide');
       
       if (!isFirstVisit()) {
-        // 刷新过了 -> 直接显示成功文案
+        // 刷新过了（或者之前点开过） -> 直接显示成功文案
         showSuccess();
       } else {
         // 首次打开 -> 显示未通过，引导去操作
